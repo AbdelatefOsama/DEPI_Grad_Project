@@ -1,0 +1,23 @@
+# Platform accounts kept in Terraform. Copy to users.auto.tfvars (Terraform reads it by itself), edit, then apply.
+#
+# - Every e-mail here gets a platform account with this role, and it comes back by itself whenever the
+#   infrastructure is destroyed and created again.
+# - The role of a listed account can only be changed here (the Users page shows a "Terraform" badge).
+# - Removing a line does NOT delete the account: disable it on the Users page if needed.
+# - A new account gets a temporary password. Read it on the platform server:  sudo niletech sync-users
+#   The person changes it at the first sign-in and registers an authenticator app (MFA).
+# - For the admin, use the same e-mail you already sign in with, so no second admin is created.
+#
+# Roles: admin      - everything, including users, settings and the audit log
+#        analyst    - SOC Analyst: threats, alarms, incidents (notes), log investigation
+#        responder  - Incident Responder: incidents, roll back isolation, response drills
+#        network    - Network Engineer: VPCs, security groups, NACLs, VPN, WAF
+#        auditor    - Auditor: compliance checks and reports, read-only
+
+platform_users = [
+  { email = "you@example.com", name = "Your Name", role = "admin" },
+  # { email = "analyst@example.com",   name = "Teammate One",   role = "analyst" },
+  # { email = "responder@example.com", name = "Teammate Two",   role = "responder" },
+  # { email = "network@example.com",   name = "Teammate Three", role = "network" },
+  # { email = "auditor@example.com",   name = "Teammate Four",  role = "auditor" },
+]

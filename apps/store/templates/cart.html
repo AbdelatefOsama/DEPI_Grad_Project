@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Cart · NileTech Store{% endblock %}
+{% block body %}
+<h1>Your cart</h1>
+{% if lines %}
+<div class="panel">
+<table class="table">
+  <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th class="num">Subtotal</th></tr></thead>
+  <tbody>
+  {% for l in lines %}
+  <tr>
+    <td>{{ l.name }}</td>
+    <td>{{ money(l.price_cents) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('store.cart_update') }}" class="row tight">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="product_id" value="{{ l.product_id }}">
+        <input type="number" name="qty" value="{{ l.qty }}" min="0" max="20" class="qty">
+        <button class="btn small ghost" type="submit">Update</button>
+      </form>
+    </td>
+    <td class="num">{{ money(l.qty * l.price_cents) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="3">Total</th><th class="num">{{ money(total) }}</th></tr></tfoot>
+</table>
+<p class="hint">Set a quantity to 0 to remove the item.</p>
+<p class="right"><a class="btn" href="{{ url_for('store.checkout') }}">Checkout</a></p>
+</div>
+{% else %}
+<p class="panel">Your cart is empty. <a href="{{ url_for('store.index') }}">Browse the shop</a>.</p>
+{% endif %}
+{% endblock %}

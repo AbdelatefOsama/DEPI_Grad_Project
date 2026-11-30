@@ -1,0 +1,34 @@
+# NileTech lab - paid account that still has the AWS free-plan SCP (p-0a9mmbws) on:
+# GuardDuty, Transit Gateway, Site-to-Site VPN and Client VPN are denied, so their workarounds stay on.
+# Everything else is the full design.
+
+expected_account_id = "123456789012"
+alert_emails        = ["you@example.com"]
+
+# Blocked by the SCP -> NileTech threat detector, strongSwan IPsec, VPC peering, no Client VPN
+findings_source        = "detector"
+enable_transit_gateway = false
+vpn_mode               = "strongswan"
+enable_vpc_peering     = true
+enable_client_vpn      = false
+
+# Allowed now -> full design
+cloudtrail_multi_region = true
+enable_config           = true
+enable_privatelink      = true
+enable_alb              = true
+enable_edge             = true
+
+enable_rds                = true
+platform_use_rds          = true
+rds_backup_retention_days = 7
+rds_max_allocated_storage = 100
+
+# 8 vCPUs until the quota request is approved: platform + 1 app + 2 strongSwan routers.
+# With 16: app_instance_count = 2, enable_test_instances = true, enable_drill_instance = true
+app_instance_count    = 1
+enable_test_instances = false
+enable_drill_instance = false
+
+enable_interface_endpoints = true
+nat_per_az                 = false

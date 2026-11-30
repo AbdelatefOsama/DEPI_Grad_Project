@@ -1,0 +1,35 @@
+# Terraform state and secrets - never commit
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+*.plan
+*.tfstate.previous
+terraform.tfvars.previous
+override.tf
+*_override.tf
+
+# Credentials and keys
+.aws/
+*.pem
+*.key
+*.ppk
+.env
+credentials
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Terraform build artefacts (Lambda zip)
+.build/

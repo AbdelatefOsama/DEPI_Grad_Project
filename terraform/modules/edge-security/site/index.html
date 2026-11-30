@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NileTech - security products for people and businesses</title>
+<meta name="description" content="NileTech sells hardware security keys, encrypted backup, VPN, security awareness training and cloud security reviews.">
+<style>
+  :root { --ink: #14213d; --muted: #5c6b84; --line: #dfe4ee; --bg: #f6f8fb; --brand: #0b6e5f; --accent: #e8f4f1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
+  a { color: var(--brand); }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
+  .brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+  .mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: var(--brand); color: #fff; }
+  nav { display: flex; gap: 1.1rem; align-items: center; }
+  nav a { color: var(--ink); text-decoration: none; }
+  .btn { display: inline-block; background: var(--brand); color: #fff !important; border: 1px solid var(--brand); border-radius: .5rem; padding: .65rem 1.2rem; font-weight: 600; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--brand) !important; }
+  .btn.small { padding: .35rem .8rem; font-size: .9rem; }
+  .hero { padding: 4rem 0 3rem; display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; }
+  .hero h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 1rem; }
+  .hero p { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.5rem; }
+  .actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .shield { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; }
+  .shield h2 { font-size: 1rem; margin: 0 0 .75rem; }
+  .shield ol { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+  .shield li { margin: .35rem 0; }
+  .cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; padding-bottom: 3rem; }
+  .cat { background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: 1.25rem; text-decoration: none; color: var(--ink); }
+  .cat span { display: inline-block; font-size: .75rem; text-transform: uppercase; letter-spacing: .02em; color: var(--brand); background: var(--accent); padding: .1rem .5rem; border-radius: .35rem; }
+  .cat h3 { margin: .6rem 0 .3rem; }
+  .cat p { margin: 0; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; padding: 1rem 0 2rem; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 2.5rem; } .hero h1 { font-size: 2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="mark">N</span> NileTech</a>
+    <nav>
+      <a href="/app/">Shop</a>
+      <a href="/app/login">Sign in</a>
+      <a class="btn small" href="/app/register">Create account</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Security you can buy, install and trust</h1>
+      <p>Hardware security keys, encrypted backup and VPN for everyone, plus awareness training and security reviews
+         for businesses in Egypt and the region.</p>
+      <div class="actions">
+        <a class="btn" href="/app/">Shop now</a>
+        <a class="btn ghost" href="/app/register">Create a free account</a>
+      </div>
+    </div>
+    <aside class="shield">
+      <h2>How this site protects you</h2>
+      <ol>
+        <li>Every request passes AWS WAF: SQL injection, XSS, bad bots and floods are blocked at the edge.</li>
+        <li>Pages travel over HTTPS through Amazon CloudFront; this page comes from a private S3 bucket.</li>
+        <li>The store runs on private servers behind a load balancer; only CloudFront can reach it.</li>
+        <li>Passwords are stored as scrypt hashes; repeated wrong passwords lock the account for 15 minutes.</li>
+      </ol>
+    </aside>
+  </section>
+  <section class="cats">
+    <a class="cat" href="/app/?category=Hardware"><span>Hardware</span><h3>Security keys</h3><p>Phishing-resistant sign-in with one touch.</p></a>
+    <a class="cat" href="/app/?category=Software"><span>Software</span><h3>VPN and encrypted backup</h3><p>Private browsing and ransomware-proof backups.</p></a>
+    <a class="cat" href="/app/?category=Training"><span>Training</span><h3>Phishing awareness</h3><p>Short lessons and simulated phishing for your team.</p></a>
+    <a class="cat" href="/app/?category=Service"><span>Service</span><h3>Reviews and pen tests</h3><p>Our engineers check your AWS account and web apps.</p></a>
+  </section>
+</main>
+<footer class="wrap">NileTech &middot; DEPI AWS Security graduation project &middot; demo store: no real payments or deliveries.</footer>
+</body>
+</html>

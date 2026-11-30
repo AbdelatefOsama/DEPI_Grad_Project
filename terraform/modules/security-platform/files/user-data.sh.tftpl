@@ -1,0 +1,42 @@
+#!/bin/bash
+# NileTech security platform - first boot (Amazon Linux 2023). Rendered by Terraform.
+# Writes the configuration generated from this Terraform project, then installs the release
+# from the platform bucket after checking its SHA-256.
+set -euo pipefail
+exec > >(tee -a /var/log/niletech-install.log) 2>&1
+
+# The service user must exist before the configuration file is given to it.
+id niletech >/dev/null 2>&1 || useradd --system --home-dir /var/lib/niletech --shell /sbin/nologin niletech
+install -d -m 0750 -o root -g niletech /etc/niletech
+cat > /etc/niletech/platform.env <<'PLATFORMENV'
+${platform_env}
+PLATFORMENV
+chown root:niletech /etc/niletech/platform.env
+chmod 0640 /etc/niletech/platform.env
+
+%{ if use_rds ~}
+# The platform only talks to RDS over TLS and verifies the certificate.
+for i in 1 2 3 4 5; do
+  curl -fsS -o /etc/niletech/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem && break || sleep 10
+done
+chmod 0644 /etc/niletech/rds-global-bundle.pem
+%{ endif ~}
+
+dnf install -y -q unzip
+mkdir -p /opt/niletech-release && cd /opt/niletech-release
+for i in 1 2 3 4 5; do
+  aws s3 cp "s3://${bucket}/${zip_key}" release.zip && aws s3 cp "s3://${bucket}/${zip_key}.sha256" release.zip.sha256 && break || sleep 15
+done
+# Refuse to install a package whose checksum doesn't match the one published with it.
+echo "$(cut -d' ' -f1 release.zip.sha256)  release.zip" | sha256sum --check --strict
+rm -rf "${release_name}" && unzip -q release.zip
+cd "${release_name}"
+./deploy/install.sh
+
+%{ if store_db != null ~}
+# The NileTech Store's database and its IAM-authenticated user. The platform holds the RDS admin secret,
+# so it does this once at boot; the app servers wait (503 "starting up") until the user exists.
+for i in $(seq 1 30); do
+  /usr/local/bin/niletech provision-app-db ${store_db.database} ${store_db.user} && break || sleep 20
+done
+%{ endif ~}

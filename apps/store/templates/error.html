@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · NileTech Store{% endblock %}
+{% block body %}
+<section class="panel narrow">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('store.index') }}">Back to the shop</a></p>
+</section>
+{% endblock %}

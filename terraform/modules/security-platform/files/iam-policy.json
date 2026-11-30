@@ -1,0 +1,313 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadSecurityPosture",
+      "Effect": "Allow",
+      "Resource": "*",
+      "Action": [
+        "guardduty:ListDetectors",
+        "guardduty:GetDetector",
+        "guardduty:ListFindings",
+        "guardduty:GetFindings",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:ListMetrics",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeFlowLogs",
+        "ec2:DescribeVpcPeeringConnections",
+        "ec2:DescribeVpnConnections",
+        "ec2:DescribeCustomerGateways",
+        "ec2:DescribeTransitGateways",
+        "ec2:DescribeTransitGatewayAttachments",
+        "ec2:DescribeTransitGatewayRouteTables",
+        "ec2:GetTransitGatewayRouteTableAssociations",
+        "ec2:GetTransitGatewayRouteTablePropagations",
+        "ec2:DescribeInstances",
+        "ec2:DescribeSnapshots",
+        "ec2:GetEbsEncryptionByDefault",
+        "iam:GetAccountSummary",
+        "iam:GetAccountPasswordPolicy",
+        "iam:GenerateCredentialReport",
+        "iam:GetCredentialReport",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketPolicyStatus",
+        "cloudtrail:DescribeTrails",
+        "cloudtrail:GetTrailStatus",
+        "rds:DescribeDBInstances",
+        "logs:DescribeMetricFilters",
+        "cloudfront:GetDistribution",
+        "wafv2:GetWebACL",
+        "wafv2:GetSampledRequests",
+        "route53resolver:ListResolverQueryLogConfigAssociations"
+      ]
+    },
+    {
+      "Sid": "GuardDutyArchiveAndSamples",
+      "Effect": "Allow",
+      "Resource": "arn:aws:guardduty:eu-north-1:048364544950:detector/*",
+      "Action": [
+        "guardduty:ArchiveFindings",
+        "guardduty:UnarchiveFindings",
+        "guardduty:CreateSampleFindings"
+      ]
+    },
+    {
+      "Sid": "DetectorFindings",
+      "Effect": "Allow",
+      "Resource": "arn:aws:dynamodb:eu-north-1:048364544950:table/niletech-findings",
+      "Action": [
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem",
+        "dynamodb:DescribeTable"
+      ]
+    },
+    {
+      "Sid": "DetectorDrillsAndHealth",
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:048364544950:function:threat-detector",
+      "Action": [
+        "lambda:InvokeFunction",
+        "lambda:GetFunction"
+      ]
+    },
+    {
+      "Sid": "ResponseRule",
+      "Effect": "Allow",
+      "Resource": "arn:aws:events:eu-north-1:048364544950:rule/guardduty-high-ec2",
+      "Action": [
+        "events:DescribeRule",
+        "events:ListTargetsByRule",
+        "events:PutRule",
+        "events:EnableRule",
+        "events:DisableRule"
+      ]
+    },
+    {
+      "Sid": "PlaybookFunction",
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:048364544950:function:isolate-instance",
+      "Action": [
+        "lambda:GetFunctionConfiguration"
+      ]
+    },
+    {
+      "Sid": "PlaybookLogs",
+      "Effect": "Allow",
+      "Resource": "arn:aws:logs:eu-north-1:048364544950:log-group:/aws/lambda/isolate-instance:*",
+      "Action": [
+        "logs:FilterLogEvents"
+      ]
+    },
+    {
+      "Sid": "DeadLetterQueue",
+      "Effect": "Allow",
+      "Resource": "arn:aws:sqs:eu-north-1:048364544950:isolate-instance-dlq",
+      "Action": [
+        "sqs:GetQueueUrl",
+        "sqs:GetQueueAttributes"
+      ]
+    },
+    {
+      "Sid": "AlertRecipients",
+      "Effect": "Allow",
+      "Resource": "arn:aws:sns:eu-north-1:048364544950:security-alerts",
+      "Action": [
+        "sns:ListSubscriptionsByTopic",
+        "sns:Subscribe",
+        "sns:Unsubscribe"
+      ]
+    },
+    {
+      "Sid": "ExcludeTagOnly",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:048364544950:instance/*",
+      "Action": [
+        "ec2:CreateTags"
+      ],
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "aws:TagKeys": [
+            "IR-Exclude"
+          ]
+        },
+        "Null": {
+          "aws:TagKeys": "false"
+        }
+      }
+    },
+    {
+      "Sid": "RemoveIsolationTags",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:048364544950:instance/*",
+      "Action": [
+        "ec2:DeleteTags"
+      ],
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "aws:TagKeys": [
+            "IR-Exclude",
+            "Compromised",
+            "IR-IsolatedAt",
+            "IR-OriginalSGs"
+          ]
+        },
+        "Null": {
+          "aws:TagKeys": "false"
+        }
+      }
+    },
+    {
+      "Sid": "RollbackIsolatedInstancesOnly",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:048364544950:instance/*",
+      "Action": [
+        "ec2:ModifyInstanceAttribute"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/Compromised": "true"
+        }
+      }
+    },
+    {
+      "Sid": "RollbackSecurityGroups",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:048364544950:security-group/*",
+      "Action": [
+        "ec2:ModifyInstanceAttribute"
+      ]
+    },
+    {
+      "Sid": "DrillOnTaggedInstances",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:048364544950:instance/*",
+      "Action": [
+        "ssm:SendCommand"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ssm:resourceTag/IR-Drill": "true"
+        }
+      }
+    },
+    {
+      "Sid": "DrillDocument",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1::document/AWS-RunShellScript",
+      "Action": [
+        "ssm:SendCommand"
+      ]
+    },
+    {
+      "Sid": "AthenaQueries",
+      "Effect": "Allow",
+      "Resource": "arn:aws:athena:eu-north-1:048364544950:workgroup/primary",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:GetWorkGroup"
+      ]
+    },
+    {
+      "Sid": "AthenaCatalog",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:glue:eu-north-1:048364544950:catalog",
+        "arn:aws:glue:eu-north-1:048364544950:database/*",
+        "arn:aws:glue:eu-north-1:048364544950:table/*"
+      ],
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetPartitions"
+      ]
+    },
+    {
+      "Sid": "AthenaReadLogs",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::niletech-central-logs-048364544950",
+        "arn:aws:s3:::niletech-central-logs-048364544950/*"
+      ],
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ]
+    },
+    {
+      "Sid": "AthenaResultsOnly",
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::niletech-central-logs-048364544950/athena-results/*",
+      "Action": [
+        "s3:PutObject",
+        "s3:AbortMultipartUpload"
+      ]
+    },
+    {
+      "Sid": "ReleaseDownload",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::niletech-security-platform-048364544950",
+        "arn:aws:s3:::niletech-security-platform-048364544950/releases/*"
+      ],
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ]
+    },
+    {
+      "Sid": "DatabaseSecret",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:secretsmanager:eu-north-1:048364544950:secret:rds!*",
+        "arn:aws:secretsmanager:eu-north-1:048364544950:secret:niletech/*"
+      ],
+      "Action": [
+        "secretsmanager:GetSecretValue"
+      ]
+    },
+    {
+      "Sid": "UserListFromTerraform",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:048364544950:parameter/niletech/platform/users",
+      "Action": [
+        "ssm:GetParameter"
+      ]
+    },
+    {
+      "Sid": "NeverDestroy",
+      "Effect": "Deny",
+      "Resource": "*",
+      "Action": [
+        "ec2:TerminateInstances",
+        "ec2:DeleteSecurityGroup",
+        "ec2:DeleteVpc",
+        "guardduty:DeleteDetector",
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "events:DeleteRule",
+        "iam:Create*",
+        "iam:Delete*",
+        "iam:Put*",
+        "iam:Attach*",
+        "iam:Detach*",
+        "iam:Update*",
+        "iam:Add*",
+        "iam:Remove*",
+        "iam:PassRole",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy",
+        "s3:PutLifecycleConfiguration"
+      ]
+    }
+  ]
+}

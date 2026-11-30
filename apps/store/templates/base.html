@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NileTech Store{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('store.index') }}"><span class="mark">N</span> NileTech <span class="muted">Store</span></a>
+    <nav class="nav">
+      <a href="{{ url_for('store.index') }}">Shop</a>
+      {% set user = current_user() %}
+      {% if user %}
+        <a href="{{ url_for('store.orders') }}">Orders</a>
+        <a href="{{ url_for('store.account') }}">Account</a>
+        <a class="cart" href="{{ url_for('store.cart') }}">Cart <span class="count">{{ cart_count() }}</span></a>
+        <form method="post" action="{{ url_for('store.logout') }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="link" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('store.login') }}">Sign in</a>
+        <a class="btn small" href="{{ url_for('store.register') }}">Create account</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for kind, text in messages %}<p class="flash {{ kind }}">{{ text }}</p>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="wrap foot">
+  <p>NileTech Store &middot; DEPI AWS Security graduation project &middot; demo store, no real payments or deliveries.</p>
+  <p class="muted">Protected by Amazon CloudFront and AWS WAF &middot; served from private subnets behind an Application Load Balancer.</p>
+</footer>
+</body>
+</html>

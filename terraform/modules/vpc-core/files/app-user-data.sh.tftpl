@@ -1,0 +1,112 @@
+#!/bin/bash
+# NileTech application tier (Amazon Linux 2023): nginx on :80 for the ALB, /health for its health check,
+# and the NileTech Store (Flask + gunicorn on 127.0.0.1:8000) under /app/.
+set -euo pipefail
+exec > >(tee -a /var/log/niletech-app-install.log) 2>&1
+
+TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+meta() { curl -s -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+INSTANCE_ID=$(meta instance-id)
+
+dnf install -y -q nginx
+mkdir -p /usr/share/nginx/html
+echo "ok" > /usr/share/nginx/html/health
+# Do not advertise the server version.
+echo "server_tokens off;" > /etc/nginx/conf.d/security.conf
+
+%{ if store ~}
+dnf install -y -q python3.11 python3.11-pip
+id store >/dev/null 2>&1 || useradd --system --home-dir /opt/store --shell /sbin/nologin store
+install -d -m 0755 /opt/store /opt/store/app /opt/store/app/templates /opt/store/app/static
+
+%{ for path, content in files ~}
+cat > "/opt/store/app/${path}" <<'NILETECH_STORE_FILE'
+${content}
+NILETECH_STORE_FILE
+%{ endfor ~}
+
+for i in 1 2 3 4 5; do
+  curl -fsS -o /opt/store/rds-ca.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem && break || sleep 10
+done
+# Libraries in their own folder (no venv: ensurepip isn't always present on Amazon Linux).
+for i in 1 2 3 4 5; do
+  python3.11 -m pip install -q --disable-pip-version-check --no-cache-dir --target /opt/store/lib -r /opt/store/app/requirements.txt && break || sleep 15
+done
+chown -R root:root /opt/store && chmod -R u=rwX,go=rX /opt/store
+
+# No secrets in this file: the database password is an IAM token made at run time, and the session key
+# is read from SSM Parameter Store when the app starts.
+cat > /etc/niletech-store.env <<STOREENV
+STORE_DB_HOST=${db_host}
+STORE_DB_PORT=${db_port}
+STORE_DB_NAME=${db_name}
+STORE_DB_USER=${db_user}
+STORE_DB_CA=/opt/store/rds-ca.pem
+STORE_SECRET_PARAMETER=${secret_parameter}
+AWS_REGION=${region}
+STORE_INSTANCE_ID=$INSTANCE_ID
+PYTHONPATH=/opt/store/lib
+PYTHONDONTWRITEBYTECODE=1
+STOREENV
+chmod 0644 /etc/niletech-store.env
+
+cat > /etc/systemd/system/niletech-store.service <<'UNIT'
+[Unit]
+Description=NileTech Store (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=store
+Group=store
+WorkingDirectory=/opt/store/app
+EnvironmentFile=/etc/niletech-store.env
+ExecStart=/usr/bin/python3.11 -m gunicorn --bind 127.0.0.1:8000 --workers 2 --timeout 30 --access-logfile - 'app:wsgi()'
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat > /etc/nginx/default.d/store.conf <<'NGINX'
+location = /app { return 301 /app/; }
+location /app/ {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_read_timeout 30s;
+    client_max_body_size 64k;
+}
+NGINX
+
+systemctl daemon-reload
+systemctl enable --now niletech-store
+%{ else ~}
+AZ=$(meta placement/availability-zone)
+mkdir -p /usr/share/nginx/html/app
+cat > /usr/share/nginx/html/app/index.html <<HTML
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NileTech application</title>
+<style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#1d2433}code{background:#eef1f6;padding:.1rem .3rem;border-radius:4px}</style>
+</head><body>
+<h1>NileTech application tier</h1>
+<p>This page was served by <code>$INSTANCE_ID</code> in <code>$AZ</code>, a private instance behind the ALB.</p>
+<p>Path: Route 53 / CloudFront + WAF &rarr; ALB (public subnets) &rarr; EC2 (private app subnets).</p>
+</body></html>
+HTML
+%{ endif ~}
+systemctl enable --now nginx
+systemctl reload nginx || true

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <h1>Security products for people and businesses</h1>
+  <p>Hardware keys, encrypted backup and VPN, training for your team, and security reviews by our engineers.</p>
+</section>
+<nav class="filters">
+  <a class="chip {{ 'on' if not category else '' }}" href="{{ url_for('store.index') }}">All</a>
+  {% for c in categories %}<a class="chip {{ 'on' if c == category else '' }}" href="{{ url_for('store.index', category=c) }}">{{ c }}</a>{% endfor %}
+</nav>
+<div class="grid">
+  {% for p in products %}
+  <article class="card">
+    <span class="tag">{{ p.category }}</span>
+    <h2><a href="{{ url_for('store.product', product_id=p.id) }}">{{ p.name }}</a></h2>
+    <p>{{ p.summary }}</p>
+    <div class="row">
+      <strong class="price">{{ money(p.price_cents) }}</strong>
+      <a class="btn small ghost" href="{{ url_for('store.product', product_id=p.id) }}">Details</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Checkout · NileTech Store{% endblock %}
+{% block body %}
+<h1>Checkout</h1>
+<div class="two">
+<section class="panel">
+  <h2>Delivery details</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Name <input name="ship_name" value="{{ form.ship_name }}" required maxlength="120"></label>
+    <label>Address <textarea name="ship_address" rows="3" required maxlength="300">{{ form.ship_address }}</textarea></label>
+    <label>Phone <input name="ship_phone" value="{{ form.ship_phone }}" required maxlength="20" inputmode="tel"></label>
+    <p class="hint">Demo store: the order is recorded but nothing is charged or shipped.</p>
+    <button class="btn full" type="submit">Place order &middot; {{ money(total) }}</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Summary</h2>
+  <ul class="lines">{% for l in lines %}<li><span>{{ l.qty }} &times; {{ l.name }}</span><span>{{ money(l.qty * l.price_cents) }}</span></li>{% endfor %}</ul>
+  <p class="row"><strong>Total</strong><strong>{{ money(total) }}</strong></p>
+</section>
+</div>
+{% endblock %}

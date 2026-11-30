@@ -1,0 +1,22 @@
+# Copy to terraform.tfvars (git-ignored) and edit.
+# Account created with the new AWS sign-up (free plan "project")? Use free-plan.tfvars.example instead.
+
+# Security alerts and budget alerts. Each address receives a confirmation e-mail from AWS: click it.
+alert_emails = ["security-team@example.com"]
+
+# Optional: a domain with a public Route 53 hosted zone in this account.
+# domain_name    = "niletech-lab.com"
+# hosted_zone_id = "Z0123456789ABCDEFGHIJ"
+
+# Billed by the hour. Turn off what you don't need in a session (terraform apply again to add/remove).
+enable_rds              = true   # RDS MySQL (db.t3.micro)
+enable_transit_gateway  = true   # Transit Gateway + 2 VPC attachments
+vpn_mode                = "aws"  # aws (Site-to-Site VPN, needs the TGW) | strongswan (self-managed IPsec) | none
+enable_privatelink      = true   # NLB + endpoint service + interface endpoint
+enable_vpc_peering      = true   # free
+enable_client_vpn       = false  # Client VPN endpoint (the most expensive item)
+enable_interface_endpoints = true # SSM endpoints in one AZ
+nat_per_az              = false  # one NAT gateway instead of two
+
+# The platform keeps its data in RDS when enable_rds is on.
+platform_use_rds = true

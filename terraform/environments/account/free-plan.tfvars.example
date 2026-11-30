@@ -1,0 +1,4 @@
+# AWS free-plan project account. Copy to terraform.tfvars (git-ignored) and edit.
+expected_account_id = "123456789012"
+budget_emails       = ["you@example.com"]
+monthly_budget_usd  = 20

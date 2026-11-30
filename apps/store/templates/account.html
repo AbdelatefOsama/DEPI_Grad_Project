@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Account · NileTech Store{% endblock %}
+{% block body %}
+{% set user = current_user() %}
+<h1>Your account</h1>
+<div class="two">
+<section class="panel">
+  <h2>Profile</h2>
+  <p><strong>{{ user.name }}</strong><br>{{ user.email }}</p>
+  <p class="muted">Last sign-in: {{ user.last_login_at or "this session" }} UTC</p>
+</section>
+<section class="panel">
+  <h2>Change password</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+    <label>New password <input type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+    <label>Confirm new password <input type="password" name="confirm" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+    <button class="btn full" type="submit">Change password</button>
+  </form>
+  <p class="hint">Changing the password signs out your other devices.</p>
+</section>
+</div>
+{% endblock %}

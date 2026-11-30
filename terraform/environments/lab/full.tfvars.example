@@ -1,0 +1,41 @@
+# The full architecture, for an account on a paid plan (no free-plan restrictions).
+# Copy to terraform.tfvars (git-ignored) and edit. niletech-update.cmd writes this for you.
+#
+# Costs (eu-north-1, roughly, while it runs): NAT ~0.05 USD/h, Transit Gateway ~0.05/h per attachment,
+# Site-to-Site VPN ~0.05/h, Client VPN ~0.10/h + 0.05 per connected user, ALB ~0.03/h, RDS db.t4g.micro,
+# EC2 t3. Run terraform destroy at the end of every lab session.
+
+expected_account_id = "123456789012"
+alert_emails        = ["you@example.com"]
+
+# Detection: Amazon GuardDuty (the design); "detector" = NileTech threat detector instead.
+findings_source         = "guardduty"
+cloudtrail_multi_region = true
+enable_config           = true
+
+# Hybrid connectivity as designed: Transit Gateway hub, AWS Site-to-Site VPN, PrivateLink, Client VPN.
+enable_transit_gateway = true
+vpn_mode               = "aws"
+enable_privatelink     = true
+enable_vpc_peering     = true
+enable_client_vpn      = true
+
+# Edge: CloudFront + AWS WAF + private S3 origin, ALB in front of the app servers.
+enable_alb  = true
+enable_edge = true
+
+# Data
+enable_rds                = true
+platform_use_rds          = true
+rds_backup_retention_days = 7
+rds_max_allocated_storage = 100
+
+# Compute. Every instance is a t3 with 2 vCPUs; the account's "Running On-Demand Standard instances"
+# quota must cover them. 8 vCPUs = platform + 2 app servers + VPN router.
+# With 16 vCPUs, also turn on the test instances (3) and the drill instance (1).
+app_instance_count    = 2
+enable_test_instances = false
+enable_drill_instance = false
+
+enable_interface_endpoints = true
+nat_per_az                 = false

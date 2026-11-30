@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ o.id }} · NileTech Store{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('store.orders') }}">&larr; All orders</a></p>
+<section class="panel">
+  <h1>Order #{{ o.id }} <span class="tag">{{ o.status }}</span></h1>
+  <p class="muted">Placed {{ o.created_at }} UTC</p>
+  <table class="table">
+    <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ money(i.unit_price_cents) }}</td><td>{{ i.qty }}</td><td class="num">{{ money(i.qty * i.unit_price_cents) }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="3">Total</th><th class="num">{{ money(o.total_cents) }}</th></tr></tfoot>
+  </table>
+  <h2>Delivery</h2>
+  <p>{{ o.ship_name }}<br>{{ o.ship_address }}<br>{{ o.ship_phone }}</p>
+</section>
+{% endblock %}

@@ -17,7 +17,7 @@ variable "release_zip" {
 
 variable "release_version" {
   type    = string
-  default = "1.3.0"
+  default = "1.3.1"
 }
 
 variable "instance_type" {

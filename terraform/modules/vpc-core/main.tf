@@ -24,9 +24,16 @@ locals {
   store_db_name    = "niletech_store"
   store_db_user    = "store_app"
   store_secret_key = "/niletech/store/session-key"
+  # One simple pattern per call: on Windows a {a,b/c} brace pattern fails ("syntax error in pattern").
+  store_files = local.store ? setunion(
+    fileset(local.store_dir, "app.py"),
+    fileset(local.store_dir, "requirements.txt"),
+    fileset(local.store_dir, "templates/*.html"),
+    fileset(local.store_dir, "static/*.css"),
+  ) : toset([])
   app_user_data = templatefile("${path.module}/files/app-user-data.sh.tftpl", {
     store            = local.store
-    files            = local.store ? { for f in fileset(local.store_dir, "{app.py,requirements.txt,templates/*.html,static/*.css}") : f => file("${local.store_dir}/${f}") } : {}
+    files            = local.store ? { for f in local.store_files : f => file("${local.store_dir}/${f}") } : {}
     db_host          = var.enable_rds ? aws_db_instance.this[0].address : ""
     db_port          = 3306
     db_name          = local.store_db_name

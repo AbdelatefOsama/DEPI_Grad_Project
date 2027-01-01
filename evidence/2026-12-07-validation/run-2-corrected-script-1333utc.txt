@@ -1,0 +1,148 @@
+NileTech validation tests - account 416113246960 - region eu-north-1 - 2026-12-07 13:33 UTC - mode safe
+------------------------------------------------------------
+Discovering resources
+app=i-07ef56c4bd20861ba (10.10.10.27)  shared-api=i-08c6e9003d890ddc1 (10.20.1.11)  legacy=i-0d234f74b08a0cc98 (172.16.1.63)
+partner=i-0df1f4133cf606c85  strongswan-cgw=i-03d2918a2ace93f96  drill=i-0183900b1fea4edca
+privatelink=vpce-0bf573617ff4dd9b8-b5arndak.vpce-svc-0fb4077a19c31c087.eu-north-1.vpce.amazonaws.com  alb=niletech-alb-2049570399.eu-north-1.elb.amazonaws.com
+------------------------------------------------------------
+N1  ALB refuses direct access (only CloudFront may use it)
+  HTTP 000
+  => N1 PASS  direct connection dropped: alb-sg only admits the CloudFront origin-facing prefix list
+
+------------------------------------------------------------
+N4  workload -> VPC peering -> shared internal API
+{"service": "niletech-internal-api", "status": "ok", "reached_via": "PrivateLink (partner) or Transit Gateway (workload)"}
+
+HTTP=200	
+__RC=0
+  => N4 PASS  app-1 reached shared API 10.20.1.11:8080
+
+------------------------------------------------------------
+N5  workload -> strongSwan IPsec -> on-prem legacy server
+HTTP=200
+3 packets transmitted, 3 received, 0% packet loss, time 2097ms
+rtt min/avg/max/mdev = 0.474/0.756/0.973/0.209 ms
+	
+__RC=0
+  => N5 PASS  legacy page over the tunnel (3 received)
+
+------------------------------------------------------------
+N6  on-prem cannot reach shared services (segmentation)
+HTTP=000
+curl_rc=28
+	
+__RC=0
+  => N6 PASS  timed out as expected
+
+------------------------------------------------------------
+N7  IPsec tunnel up (strongSwan)
+niletech-site-to-site[987]: ESTABLISHED 8 seconds ago, 172.16.0.85[13.61.81.163]...51.21.74.111[51.21.74.111]
+niletech-site-to-site{1017}:  INSTALLED, TUNNEL, reqid 1, ESP in UDP SPIs: c54d4c08_i cc57783d_o
+niletech-site-to-site[986]: ESTABLISHED 8 seconds ago, 172.16.0.85[13.61.81.163]...51.21.74.111[51.21.74.111]
+niletech-site-to-site{1016}:  INSTALLED, TUNNEL, reqid 1, ESP in UDP SPIs: c0db44a8_i c3c05a8c_o
+niletech-site-to-site[985]: ESTABLISHED 18 seconds ago, 172.16.0.85[13.61.81.163]...51.21.74.111[51.21.74.111]
+niletech-site-to-site{1015}:  INSTALLED, TUNNEL, reqid 1, ESP in UDP SPIs: c65e1279_i c7890008_o
+	
+__RC=0
+  => N7 PASS  IKE SA ESTABLISHED, child SA INSTALLED
+
+------------------------------------------------------------
+N8  partner -> PrivateLink -> internal API
+{"service": "niletech-internal-api", "status": "ok", "reached_via": "PrivateLink (partner) or Transit Gateway (workload)"}
+
+HTTP=200	
+__RC=0
+  => N8 PASS  internal API answered through PrivateLink
+
+------------------------------------------------------------
+N9  partner -> peering -> shared API
+3 packets transmitted, 3 received, 0% packet loss, time 2089ms
+rtt min/avg/max/mdev = 0.177/0.196/0.208/0.013 ms
+HTTP=000
+	failed to run commands: exit status 28
+__RC=28
+  => N9 PASS  shared API reachable over peering
+
+------------------------------------------------------------
+N10 partner cannot reach the workload VPC
+HTTP=000
+curl_rc=28
+	
+__RC=0
+  => N10 PASS  timed out as expected (non-transitive peering)
+
+------------------------------------------------------------
+N11 no public IPs in the workload VPC, no SG open on 22/3389
+  expected exception: strongSwan VPN gateway i-055e5eff595650c50	51.21.74.111 (public IP needed to terminate IPsec; its SG admits IPsec only from the data-centre router /32)
+  public IPs in vpc-0d30966cc2645fff5: none   SG rules 0.0.0.0/0 on 22/3389/all: none
+  => N11 PASS  no public IP, no admin port open to the internet
+
+------------------------------------------------------------
+L1  central log bucket has CloudTrail + flow logs, KMS-encrypted
+                           PRE CloudTrail-Digest/
+                           PRE CloudTrail/
+                           PRE Config/
+                           PRE vpcflowlogs/
+2026-12-06 20:40:54          0 
+  sample object encryption: aws:kms
+  => L1 PASS  CloudTrail/ + vpcflowlogs/, SSE-KMS
+
+------------------------------------------------------------
+L2  Athena rejected-flows-last-24h
+srcaddr	dstaddr	dstport	protocol	flows	packets	157.230.208.221	10.10.0.219	23	6	581	766	91.238.165.122	10.10.0.219	23	6	169	184	10.10.10.27	13.42.41.32	123	17	71	71	10.10.10.27	13.40.94.30	123	17	71	71	10.10.10.27	13.40.171.61	123	17	71	71
+  => L2 PASS  rejected-flows-last-24h: 100 rows
+
+------------------------------------------------------------
+L3  Athena security-group-changes-last-7d
+eventtime	eventname	who	sourceipaddress	requestparameters	2026-12-07T13:26:49Z	ModifyNetworkInterfaceAttribute	arn:aws:sts::416113246960:assumed-role/niletech-isolate-instance/isolate-instance	13.50.100.235	{"networkInterfaceId":"eni-0d9225973b4049df2","groupSet":{"items":[{"groupId":"sg-0049321934646ab12"}]}}	2026-12-06T22:16:52Z	ModifyInstanceAttribute	arn:aws:iam::416113246960:user/terraform-LAB	197.47.162.179	{"instanceId":"i-00295890150f16703","disableApiTermination":{"value":false}}
+  => L3 PASS  security-group-changes-last-7d: 2 rows
+
+------------------------------------------------------------
+L4  log bucket policy denies deleting / tampering with logs
+  => L4 PASS  bucket policy statement DenyLogTamperingExceptAdmins present
+
+------------------------------------------------------------
+L5  CloudTrail log file integrity
+Results found for 2026-12-07T07:35:34Z to 2026-12-07T12:40:39Z:
+
+6/6 digest files valid
+88/88 log files valid
+  => L5 PASS  digest and log files valid
+
+------------------------------------------------------------
+T2  port scan from niletech-drill-target -> Recon:EC2/Portscan (finding only, no isolation)
+scan-done
+	
+  waiting for the threat detector (up to 6 min)...
+  security groups now: quarantine-sg
+  => T2 FAIL  finding raised but the instance was isolated (severity 5 should not isolate)
+
+------------------------------------------------------------
+T4  threat-detector logs one JSON line per finding
+  => T4 PASS  2 finding log line(s) in the last 24 h
+
+------------------------------------------------------------
+Alarms currently in ALARM (information)
+  CIS-UnauthorizedAPICalls
+
+==================== SUMMARY ====================
+N1   PASS  direct connection dropped: alb-sg only admits the CloudFront origin-facing prefix list
+N4   PASS  app-1 reached shared API 10.20.1.11:8080
+N5   PASS  legacy page over the tunnel (3 received)
+N6   PASS  timed out as expected
+N7   PASS  IKE SA ESTABLISHED, child SA INSTALLED
+N8   PASS  internal API answered through PrivateLink
+N9   PASS  shared API reachable over peering
+N10  PASS  timed out as expected (non-transitive peering)
+N11  PASS  no public IP, no admin port open to the internet
+L1   PASS  CloudTrail/ + vpcflowlogs/, SSE-KMS
+L2   PASS  rejected-flows-last-24h: 100 rows
+L3   PASS  security-group-changes-last-7d: 2 rows
+L4   PASS  bucket policy statement DenyLogTamperingExceptAdmins present
+L5   PASS  digest and log files valid
+T2   FAIL  finding raised but the instance was isolated (severity 5 should not isolate)
+T4   PASS  2 finding log line(s) in the last 24 h
+PASS 15  FAIL 1  SKIP 0
+Not covered here: N2, N3, E1-E4, P3 (CloudFront still blocked by AWS); N12 (no Client VPN);
+D1, D2, D4, D6, P1, P2 are done in the platform / console by hand.
+Report saved: /home/cloudshell-user/niletech-test-report.txt  (CloudShell: Actions -> Download file)

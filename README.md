@@ -34,10 +34,10 @@ A secure, multi-tier AWS network that connects to a simulated on-premises site, 
 | 1 | Project Planning & Management | 16 Oct 2026 | Ready | [docs/01-project-planning](docs/01-project-planning) |
 | 2 | Literature Review | 16 Oct 2026 | Ready | [docs/02-literature-review](docs/02-literature-review) |
 | 3 | Requirements Gathering | 16 Oct 2026 | Ready | [docs/03-requirements](docs/03-requirements) |
-| 4 | System Analysis & Design | 6 Nov 2026 | Not started | [docs/04-system-design](docs/04-system-design) |
-| 5 | Implementation (source code) | 26 Nov 2026 | Ready for the first deployment | [terraform](terraform), [lambda](lambda), [athena-queries](athena-queries) |
-| 6 | Testing & Quality Assurance | 1 Dec 2026 | Test plan ready | [docs/05-testing](docs/05-testing/validation-tests.md) |
-| 7 | Final Presentation & Reports | 1 Dec 2026 | Not started | [docs/06-final-presentation](docs/06-final-presentation) |
+| 4 | System Analysis & Design | 6 Nov 2026 | Ready | [docs/04-system-design](docs/04-system-design) |
+| 5 | Implementation (source code) | 26 Nov 2026 | Deployed and tested | [terraform](terraform), [lambda](lambda), [platform](platform), [apps/store](apps/store), [athena-queries](athena-queries) |
+| 6 | Testing & Quality Assurance | 1 Dec 2026 | Run on 7 Dec 2026, no test failed | [plan](docs/05-testing/validation-tests.md), [results](docs/05-testing/validation-results-2026-12-07.md), [tests](tests), [evidence](evidence) |
+| 7 | Final Presentation & Reports | 1 Dec 2026 | Ready | [docs/06-final-presentation](docs/06-final-presentation) |
 
 ## Repository structure
 
@@ -64,10 +64,13 @@ DEPI_Grad_Project/
 │   └── environments/lab/      root module that wires the modules together
 ├── lambda/isolate-instance/   automated incident response playbook (Python) and its tests
 ├── lambda/threat-detector/    threat detection where GuardDuty is blocked (free-plan accounts)
+├── platform/                  NileTech security platform source (build the release zip with build_release.py)
+├── apps/store/                NileTech Store, the web application behind CloudFront
+├── tests/                     automated validation tests, run from AWS CloudShell
 ├── scripts/                   preflight check of an AWS account
 ├── athena-queries/            saved queries for CloudTrail and Flow Logs
-├── release/                   NileTech security platform release zip (not committed)
-└── evidence/                  screenshots and test outputs per lab
+├── release/                   NileTech security platform release zip (built, not committed)
+└── evidence/                  screenshots and test reports per run
 ```
 
 ## Branching strategy

@@ -138,12 +138,12 @@ variable "enable_drill_instance" {
 variable "platform_release_zip" {
   description = "Path to the platform release zip (relative to this folder)."
   type        = string
-  default     = "../../../release/niletech-security-platform-1.3.0.zip"
+  default     = "../../../release/niletech-security-platform-1.3.1.zip"
 }
 
 variable "platform_release_version" {
   type    = string
-  default = "1.3.0"
+  default = "1.3.1"
 }
 
 variable "platform_users" {

@@ -1,0 +1,45 @@
+[Unit]
+Description=NileTech Cloud Security Platform (API and GuardDuty sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=niletech
+Group=niletech
+WorkingDirectory=/opt/niletech/backend
+EnvironmentFile=/etc/niletech/platform.env
+Environment=NT_ENV_FILE=/etc/niletech/platform.env
+Environment=NT_DATA_DIR=/var/lib/niletech
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3.11 -m niletech serve
+Restart=on-failure
+RestartSec=5
+StateDirectory=niletech
+StateDirectoryMode=0700
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

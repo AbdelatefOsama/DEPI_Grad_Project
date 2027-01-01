@@ -1,0 +1,4 @@
+# Runtime dependencies. The release package ships them in backend/vendor (scripts/build_release.py),
+# so the servers need no internet access to PyPI.
+boto3==1.44.1
+PyMySQL==1.1.1

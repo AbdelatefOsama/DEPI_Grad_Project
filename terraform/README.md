@@ -101,7 +101,7 @@ AWS Config (14 managed rules) is added in both cases. With the free-plan setting
    `aws configure sso`, or an IAM user's access key with `aws configure`; never the root user). Region `eu-north-1`.
    Check: `aws sts get-caller-identity`.
 3. Put the platform release in `release/`:
-   `release/niletech-security-platform-1.3.0.zip`.
+   `release/niletech-security-platform-1.3.1.zip`.
 
 ## Deploy
 

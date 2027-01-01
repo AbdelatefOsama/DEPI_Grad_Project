@@ -24,11 +24,13 @@ platform_use_rds          = true
 rds_backup_retention_days = 7
 rds_max_allocated_storage = 100
 
-# 8 vCPUs until the quota request is approved: platform + 1 app + 2 strongSwan routers.
-# With 16: app_instance_count = 2, enable_test_instances = true, enable_drill_instance = true
+# 16 vCPUs (quota raised): every instance is a t3 with 2 vCPUs, so 8 instances fit exactly:
+# platform, 1 app server, 2 strongSwan routers, the drill target and the 3 test instances
+# (shared API, partner client, legacy on-prem server) needed by the validation tests.
+# Prefer a second app server over the tests? app_instance_count = 2 and enable_test_instances = false.
 app_instance_count    = 1
-enable_test_instances = false
-enable_drill_instance = false
+enable_test_instances = true
+enable_drill_instance = true
 
 enable_interface_endpoints = true
 nat_per_az                 = false

@@ -388,6 +388,8 @@ resource "terraform_data" "site_invalidation" {
   triggers_replace = [for k, o in aws_s3_object.site : o.etag]
 
   provisioner "local-exec" {
-    command = "aws cloudfront create-invalidation --region us-east-1 --distribution-id ${aws_cloudfront_distribution.this.id} --paths \"/*\""
+    # Explicit paths, no quotes and no wildcard: the same command works in Windows cmd and in a Unix shell.
+    command    = "aws cloudfront create-invalidation --region us-east-1 --distribution-id ${aws_cloudfront_distribution.this.id} --paths / ${join(" ", [for k in sort(keys(aws_s3_object.site)) : "/${k}"])}"
+    on_failure = continue # a failed cache clear must never fail the deployment (objects expire after 5 minutes anyway)
   }
 }
